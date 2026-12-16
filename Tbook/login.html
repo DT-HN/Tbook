@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập &amp; Đăng ký tài khoản - Tbook</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+  <main class="trang-xac-thuc">
+    <section class="hop-xac-thuc">
+      <div class="dau-xac-thuc">
+        <strong class="thuong-hieu">Tbook</strong>
+      </div>
+      <div class="thanh-tab-xac-thuc">
+        <button type="button" id="nutTabDangNhap" class="nut-tab-xac-thuc dang-chon" onclick="chuyenTabXacThuc('dang-nhap')">
+          Đăng nhập
+        </button>
+        <button type="button" id="nutTabDangKy" class="nut-tab-xac-thuc" onclick="chuyenTabXacThuc('dang-ky')">
+          Đăng ký tài khoản
+        </button>
+      </div>
+
+      <h1 id="tieuDeXacThuc" class="tieu-de-xac-thuc">Đăng nhập</h1>
+      <p id="moTaXacThuc" class="mo-ta-xac-thuc">Nhập số di động hoặc email và mật khẩu để tiếp tục vào Tbook.</p>
+
+      <div id="hopThongBaoXacThuc" class="hop-thong-bao-xac-thuc an"></div>
+
+      <form id="bieuMauDangNhap" class="bieu-mau-xac-thuc" onsubmit="return xuLyDangNhap()">
+        <div class="nhom-truong">
+          <label class="nhan-truong" for="dnLienHe">Số di động hoặc email</label>
+          <input
+            type="text"
+            id="dnLienHe"
+            class="o-nhap-xac-thuc"
+            placeholder="Ví dụ: an@tbook.vn hoặc 0912345678"
+          />
+        </div>
+
+        <div class="nhom-truong">
+          <label class="nhan-truong" for="dnMatKhau">Mật khẩu</label>
+          <input
+            type="password"
+            id="dnMatKhau"
+            class="o-nhap-xac-thuc"
+            placeholder="Nhập mật khẩu"
+          />
+        </div>
+
+        <button type="submit" class="nut nut-chinh nut-gui-xac-thuc">Đăng nhập</button>
+
+        <div class="khung-tai-khoan-mau">
+          <p>Tài khoản mẫu để kiểm thử nhanh phân quyền:</p>
+          <div class="hang-2-cot">
+            <button type="button" class="nut nut-phu nut-nho" onclick="dienTaiKhoanMau('admin@tbook.vn', '123')">
+              Admin (Kiểm duyệt)
+            </button>
+            <button type="button" class="nut nut-phu nut-nho" onclick="dienTaiKhoanMau('an@tbook.vn', '123')">
+              Người dùng mẫu
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <form id="bieuMauDangKy" class="bieu-mau-xac-thuc an" onsubmit="return xuLyDangKy()">
+        <div class="hang-2-cot">
+          <div class="nhom-truong">
+            <label class="nhan-truong" for="dkHo">Họ</label>
+            <input type="text" id="dkHo" class="o-nhap-xac-thuc" placeholder="Họ" />
+          </div>
+          <div class="nhom-truong">
+            <label class="nhan-truong" for="dkTen">Tên</label>
+            <input type="text" id="dkTen" class="o-nhap-xac-thuc" placeholder="Tên" />
+          </div>
+        </div>
+
+        <div class="nhom-truong">
+          <label class="nhan-truong">Ngày sinh</label>
+          <div class="hang-3-cot">
+            <select id="dkNgay" class="o-chon-xac-thuc"></select>
+            <select id="dkThang" class="o-chon-xac-thuc"></select>
+            <select id="dkNam" class="o-chon-xac-thuc"></select>
+          </div>
+        </div>
+
+        <div class="nhom-truong">
+          <label class="nhan-truong" for="dkGioiTinh">Giới tính</label>
+          <select id="dkGioiTinh" class="o-chon-xac-thuc">
+            <option value="">Chọn giới tính</option>
+            <option value="Nam">Nam</option>
+            <option value="Nữ">Nữ</option>
+            <option value="Tùy chỉnh">Tùy chỉnh</option>
+          </select>
+        </div>
+
+        <div class="nhom-truong">
+          <label class="nhan-truong" for="dkLienHe">Số di động hoặc email</label>
+          <input
+            type="text"
+            id="dkLienHe"
+            class="o-nhap-xac-thuc"
+            placeholder="Nhập số di động hoặc email"
+          />
+        </div>
+
+        <div class="nhom-truong">
+          <label class="nhan-truong" for="dkMatKhau">Mật khẩu</label>
+          <input
+            type="password"
+            id="dkMatKhau"
+            class="o-nhap-xac-thuc"
+            placeholder="Ít nhất 6 ký tự"
+          />
+        </div>
+
+        <button type="submit" class="nut nut-chinh nut-gui-xac-thuc">Đăng ký</button>
+      </form>
+
+      <a class="lien-ket-quay-lai" href="index.html">&#8592; Quay lại Trang chủ</a>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

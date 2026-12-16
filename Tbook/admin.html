@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng điều khiển Kiểm duyệt - Tbook</title>
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="thanh-dau-trang">
+    <div class="khung-dau-trang">
+      <div class="dau-trang-trai">
+        <form class="hop-tim-kiem" onsubmit="return xuLyTimKiemDauTrang()">
+          <img class="icon-tim-kiem" src="images/tim-kiem.png" alt="Tìm kiếm" />
+          <input
+            type="text"
+            id="oTimKiemDauTrang"
+            class="o-tim-kiem"
+            placeholder="Tìm kiếm bài viết, tài liệu..."
+            
+          />
+        </form>
+      </div>
+
+      <div class="dau-trang-giua">
+        <a class="the-dieu-huong" href="index.html" title="Trang chủ">
+          <img class="icon-trang-chu" src="images/trang-chu.png" alt="Trang chủ" />
+        </a>
+      </div>
+
+      <div class="dau-trang-phai">
+        <button
+          type="button"
+          id="nutTienIch"
+          class="nut-tron-dieu-huong"
+          title="Menu tiện ích"
+          data-mo-tien-ich aria-haspopup="true" aria-expanded="false" aria-controls="bangTienIch"
+        >
+          <img id="iconTienIch" class="icon-dieu-huong" src="images/menu-tien-ich.png" alt="Tiện ích" />
+        </button>
+
+        <button
+          type="button"
+          id="nutThongBao"
+          class="nut-tron-dieu-huong"
+          title="Thông báo"
+          onclick="batTatBangTha('ThongBao')"
+        >
+          <img id="iconThongBao" class="icon-dieu-huong" src="images/thong-bao.png" alt="Thông báo" />
+          <span id="huyHieuThongBao" class="huy-hieu-do an">0</span>
+        </button>
+
+        <button
+          type="button"
+          id="nutTaiKhoan"
+          class="nut-anh-dai-dien"
+          title="Tài khoản"
+          onclick="batTatBangTha('TaiKhoan')"
+        >
+          <span class="anh-dai-dien khung-avatar-nguoi-dung">
+            <img class="avatar-hinh an" alt="Ảnh đại diện" />
+            <span class="avatar-chu an"></span>
+            <img class="avatar-khach" src="images/avatar-khach.png" alt="Khách" />
+          </span>
+          <span class="mui-ten-nho">
+            <img src="images/mui-ten-xuong.png" alt="Mở rộng" />
+          </span>
+        </button>
+
+        <div id="bangTienIch" class="bang-tha-xuong">
+          <div class="tieu-de-bang-tha">
+            <h3>Tiện ích</h3>
+          </div>
+          <button type="button" class="muc-menu-tha" data-doi-giao-dien aria-pressed="false">
+            <span class="icon-tron-menu" aria-hidden="true" data-bieu-tuong-giao-dien>🌙</span>
+            <span class="noi-dung-muc-menu"><strong data-nhan-giao-dien>Bật giao diện tối</strong></span>
+          </button>
+          <button type="button" class="muc-menu-tha" onclick="moHopThoaiThongKe()">
+            <span class="icon-tron-menu xanh">
+              <img src="images/thong-ke.png" alt="Thống kê" />
+            </span>
+            <span class="noi-dung-muc-menu">
+              <strong>Thông tin chi tiết</strong>
+              <span>Xem lượt xem, lượt tương tác, chia sẻ và đăng lại</span>
+            </span>
+          </button>
+          <a class="muc-menu-tha" href="document.html">
+            <span class="icon-tron-menu vang">
+              <img src="images/tai-lieu.png" alt="Tài liệu" />
+            </span>
+            <span class="noi-dung-muc-menu">
+              <strong>Kho tài liệu học tập</strong>
+              <span>Tổng hợp đề cương, slide và tài nguyên chia sẻ</span>
+            </span>
+          </a>
+          <a id="mucKiemDuyetAdmin" class="muc-menu-tha an" href="admin.html">
+            <span class="icon-tron-menu vang">
+              <img src="images/kiem-duyet.png" alt="Kiểm duyệt" />
+            </span>
+            <span class="noi-dung-muc-menu">
+              <strong>Bảng điều khiển Kiểm duyệt</strong>
+              <span>Duyệt báo cáo vi phạm (Dành cho Quản trị viên)</span>
+            </span>
+          </a>
+        </div>
+
+        <div id="bangThongBao" class="bang-tha-xuong">
+          <div class="tieu-de-bang-tha">
+            <h3>Thông báo</h3>
+            <button type="button" class="nut-chu-nho" onclick="danhDauDaDocTatCa()">Đánh dấu đã đọc</button>
+          </div>
+          <div id="danhSachThongBao" class="danh-sach-thong-bao"></div>
+        </div>
+
+        <div id="bangTaiKhoan" class="bang-tha-xuong">
+          <div class="the-tai-khoan-nhanh">
+            <a class="hang-tai-khoan-nhanh" href="#" onclick="chuyenTrangBaoVe('my-profile.html'); return false;">
+              <span class="anh-dai-dien khung-avatar-nguoi-dung">
+                <img class="avatar-hinh an" alt="Ảnh đại diện" />
+                <span class="avatar-chu an"></span>
+                <img class="avatar-khach" src="images/avatar-khach.png" alt="Khách" />
+              </span>
+              <span class="noi-dung-muc-menu">
+                <strong id="tenTaiKhoanDauTrang">Khách thăm</strong>
+                <span id="vaiTroTaiKhoanDauTrang">Chưa đăng nhập</span>
+              </span>
+            </a>
+            <div class="duong-ke-ngang"></div>
+            <button
+              type="button"
+              id="nutXemTrangCaNhanNhanh"
+              class="nut-xem-ho-so"
+              onclick="chuyenTrangBaoVe('my-profile.html')"
+            >
+              Xem tất cả trang cá nhân
+            </button>
+          </div>
+
+          <button type="button" id="nutDangXuatDauTrang" class="muc-menu-tha an" data-dang-xuat>
+            <span class="icon-tron-menu">
+              <img src="images/dang-xuat.png" alt="Đăng xuất" />
+            </span>
+            <span class="noi-dung-muc-menu">
+              <strong>Đăng xuất</strong>
+              <span>Kết thúc phiên làm việc hiện tại</span>
+            </span>
+          </button>
+
+          <a id="nutDangNhapDauTrang" class="muc-menu-tha" href="login.html?tab=dang-nhap">
+            <span class="icon-tron-menu xanh">
+              <img src="images/dang-nhap.png" alt="Đăng nhập" />
+            </span>
+            <span class="noi-dung-muc-menu">
+              <strong>Đăng nhập / Đăng ký tài khoản</strong>
+              <span>Tham gia thảo luận, bình luận và lưu tài liệu</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="khung-ung-dung mot-cot">
+    <section>
+      <div class="dau-khu-vuc">
+        <div>
+          <h1>Bảng điều khiển Kiểm duyệt</h1>
+          <p class="phu-de-ca-nhan">Quản lý nội dung bị báo cáo và đảm bảo chất lượng tài nguyên học tập trên Tbook.</p>
+        </div>
+        <a class="nut nut-phu" href="index.html">&#8592; Về Trang chủ</a>
+      </div>
+
+      <div class="luoi-chi-so-admin">
+        <div class="the-chi-so-admin">
+          <span>Tổng Bài thảo luận</span>
+          <strong id="soBaiThaoLuanAdmin">0</strong>
+        </div>
+        <div class="the-chi-so-admin">
+          <span>Tổng Tài liệu chia sẻ</span>
+          <strong id="soTaiLieuAdmin">0</strong>
+        </div>
+        <div class="the-chi-so-admin">
+          <span>Báo cáo chờ xử lý</span>
+          <strong id="soBaoCaoChoAdmin">0</strong>
+        </div>
+        <div class="the-chi-so-admin">
+          <span>Nội dung Hữu ích</span>
+          <strong id="soNoiDungHuuIchAdmin">0</strong>
+        </div>
+      </div>
+
+      <div class="the-khung">
+        <div class="dau-khu-vuc">
+          <h2>Hàng chờ kiểm duyệt nội dung</h2>
+        </div>
+        <div class="khung-bang-kiem-duyet">
+          <table class="bang-kiem-duyet">
+            <thead>
+              <tr>
+                <th>Tiêu đề nội dung</th>
+                <th>Tác giả</th>
+                <th>Người báo cáo</th>
+                <th>Lý do</th>
+                <th>Mức độ</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="thanBangKiemDuyet"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="nenYeuCauDangNhap" class="nen-mo">
+    <div class="hop-thoai">
+      <div class="dau-hop-thoai">
+        <h3>Yêu cầu đăng nhập</h3>
+        <button type="button" class="nut-dong-hop-thoai" onclick="dongHopThoai('nenYeuCauDangNhap')">&times;</button>
+      </div>
+      <p id="thongDiepYeuCauDangNhap">Hãy đăng nhập hoặc đăng ký để chia sẻ cùng mọi người</p>
+      <div class="chan-hop-thoai">
+        <button type="button" class="nut nut-phu" onclick="dongHopThoai('nenYeuCauDangNhap')">Để sau</button>
+        <a class="nut nut-chinh" href="login.html?tab=dang-nhap">Đăng nhập</a>
+        <a class="nut nut-xanh-la" href="login.html?tab=dang-ky">Đăng ký</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="nenThongKe" class="nen-mo">
+    <div class="hop-thoai hop-thoai-thong-ke">
+      <div class="dau-hop-thoai">
+        <h3>Thông tin chi tiết</h3>
+        <button type="button" class="nut-dong-hop-thoai" onclick="dongHopThoai('nenThongKe')">&times;</button>
+      </div>
+
+      <div class="thanh-cong-cu-thong-ke">
+        <button
+          type="button"
+          id="nutChonKyThongKe"
+          class="nut-chon-ky-thong-ke"
+          onclick="batTatMenuKyThongKe()"
+        >
+          7 ngày qua &#9662;
+        </button>
+
+        <div id="bangChonKyThongKe" class="bang-chon-ky">
+          <button type="button" id="tuyChonKy7" class="tuy-chon-ky dang-chon" onclick="chonKyThongKe('7')">
+            <strong>7 ngày qua</strong>
+            <span id="phuDeKy7"></span>
+          </button>
+          <button type="button" id="tuyChonKy14" class="tuy-chon-ky" onclick="chonKyThongKe('14')">
+            <strong>14 ngày qua</strong>
+            <span id="phuDeKy14"></span>
+          </button>
+          <button type="button" id="tuyChonKy30" class="tuy-chon-ky" onclick="chonKyThongKe('30')">
+            <strong>30 ngày qua</strong>
+            <span id="phuDeKy30"></span>
+          </button>
+          <button type="button" id="tuyChonKyTuyChinh" class="tuy-chon-ky" onclick="chonKyThongKe('tuy_chinh')">
+            <strong>Tùy chỉnh</strong>
+            <span>Chọn khoảng ngày bất kỳ</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="khungNgayTuyChinh" class="khung-ngay-tuy-chinh an">
+        <input type="date" id="ngayBatDauThongKe" />
+        <input type="date" id="ngayKetThucThongKe" />
+        <button type="button" class="nut nut-chinh nut-nho" onclick="apDungNgayTuyChinh()">Áp dụng ngày</button>
+      </div>
+
+      <div class="luoi-tom-tat-thong-ke">
+        <div class="the-chi-so">
+          <div class="nhan-chi-so">Lượt xem</div>
+          <div id="chiSoXem" class="gia-tri-chi-so">0</div>
+        </div>
+        <div class="the-chi-so">
+          <div class="nhan-chi-so">Lượt tương tác</div>
+          <div id="chiSoTuongTac" class="gia-tri-chi-so">0</div>
+        </div>
+        <div class="the-chi-so">
+          <div class="nhan-chi-so">Lượt chia sẻ</div>
+          <div id="chiSoChiaSe" class="gia-tri-chi-so">0</div>
+        </div>
+        <div class="the-chi-so">
+          <div class="nhan-chi-so">Lượt đăng lại</div>
+          <div id="chiSoDangLai" class="gia-tri-chi-so">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
