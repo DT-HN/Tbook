@@ -1,5 +1,3 @@
-// Tải trước CSS; chỉ dùng ở các trang có menu tiện ích.
-// Cơ chế giao diện từ main.js của abc-ma.
 const KHOA_GIAO_DIEN = "dt_che_do_giao_dien";
 
 function taiGiaoDien() {
