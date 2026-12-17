@@ -131,7 +131,7 @@ function taoHtmlBaiViet(bai, nguoiDung) {
     : "";
 
   const anhHtml = bai.hinhAnh
-    ? `<img class="anh-bai-viet" src="${bai.hinhAnh}" alt="Ảnh đính kèm bài viết" />`
+    ? `<img class="anh-bai-viet" src="${thoatHtml(bai.hinhAnh)}" alt="Ảnh đính kèm bài viết" />`
     : "";
 
   const taiLieuHtml = bai.tenTaiLieu
@@ -153,7 +153,9 @@ function taoHtmlBaiViet(bai, nguoiDung) {
         ${taoAvatarNguoiDung(bl.tacGia, bl.maTacGia, "anh-dai-dien-nho")}
         <div class="bong-bong-binh-luan">
           <strong>${thoatHtml(bl.tacGia)}</strong>
+          ${bl.traLoi ? `<small>↳ Trả lời ${thoatHtml(bl.traLoi)}</small>` : ""}
           <div class="noi-dung-binh-luan">${thoatHtml(bl.noiDung)}</div>
+          ${nguoiDung ? `<button class="nut-van-ban" onclick="traLoi(${bai.ma},${i})">Trả lời</button>` : ""}
         </div>
       </div>`;
   }
@@ -177,6 +179,7 @@ function taoHtmlBaiViet(bai, nguoiDung) {
           ${chonQuyenHtml}
           <button type="button" class="nut-ba-cham" onclick="batTatMenuBaiViet(${bai.ma})">&#8943;</button>
           <div id="menu-tuy-chon-${bai.ma}" class="menu-tuy-chon-bai-viet">
+            ${nguoiDung && laCuaNguoiDung(bai,nguoiDung) ? `<button class="nut-menu-bai-viet" onclick="moHopThoaiDangBai(${bai.ma})">Chỉnh sửa</button>` : ""}
             <button type="button" class="nut-menu-bai-viet" onclick="luuHoacBoLuuBaiViet(${bai.ma})">
               ${daLuu ? "🔖 Bỏ lưu bài viết" : "🔖 Lưu bài viết"}
             </button>
@@ -189,7 +192,10 @@ function taoHtmlBaiViet(bai, nguoiDung) {
 
       ${bai.tieuDe ? `<h3 class="tieu-de-bai-viet">${thoatHtml(bai.tieuDe)}</h3>` : ""}
       <div class="noi-dung-bai-viet">${thoatHtml(bai.noiDung)}</div>
+      ${bai.trangThai === "can_sua" ? `<p>Yêu cầu sửa · ${thoatHtml(bai.lyDoSua || "Vui lòng kiểm tra nội dung")}</p>` : ""}
+      ${bai.trangThai === "cho_duyet" ? "<p>Đã gửi lại · Chờ duyệt</p>" : ""}
       ${anhHtml}
+      ${videoBai(bai.video)}
       ${taiLieuHtml}
 
       <div class="thanh-tuong-tac">
@@ -314,10 +320,53 @@ function xoaBaiViet(ma) {
   hienThiBangTin();
 }
 
-function moTaiLieuBaiViet(ma) {
+function traLoi(ma,i) {
   if (!yeuCauDangNhap()) return;
-  const bai = timTheoThuocTinh(KhoDuLieu.baiViet.lay(), "ma", ma);
-  if (coTheXemMuc(bai) && bai.tenTaiLieu) alert(`Đang mở tài liệu: ${bai.tenTaiLieu}`);
+  const noiDung = prompt("Nhập câu trả lời");
+  if (!noiDung || !noiDung.trim()) return;
+  const nd = layNguoiDung();
+  suaBai(ma, function(b) {
+    const goc = b.binhLuan[i];
+    if (!goc) return;
+    b.binhLuan.splice(i+1,0,{ma:Date.now(),maCha:goc.ma,traLoi:goc.tacGia+" · "+goc.noiDung.slice(0,45),
+      maTacGia:nd.ma,tacGia:nd.hoTen,noiDung:noiDung.trim()});
+  });
+}
+
+function linkWeb(s) {
+  try {
+    const url = new URL(s);
+    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+  } catch (loi) {}
+  return "";
+}
+
+function videoBai(link) {
+  const url = linkWeb(link);
+  if (!url) return "";
+  const diaChi = thoatHtml(url);
+  let html = "";
+  if (new URL(url).pathname.toLowerCase().endsWith(".mp4"))
+    html = `<video controls preload="none" src="${diaChi}"></video>`;
+  return html + `<a class="nut nut-phu" href="${diaChi}" target="_blank" rel="noopener noreferrer">Mở video</a>`;
+}
+
+function moTaiLieuBaiViet(ma) {
+  const b = timTheoThuocTinh(KhoDuLieu.baiViet.lay(),"ma",ma);
+  if (!coTheXemMuc(b)) return;
+  if (linkWeb(b.tep)) return window.open(b.tep,"_blank","noopener");
+  if (b.tep && b.tep.startsWith("data:application/pdf;base64,")) {
+    const a = document.createElement("a");
+    a.href = b.tep;
+    a.download = b.tenTaiLieu;
+    a.click();
+    return;
+  }
+  for (let i=0;i<BAI_VIET_MAC_DINH.length;i++) {
+    if (b.tenTaiLieu === BAI_VIET_MAC_DINH[i].tenTaiLieu)
+      return window.open("tailieu/"+b.tenTaiLieu,"_blank","noopener");
+  }
+  alert("Bài cũ chỉ lưu tên tệp. Tác giả cần đính kèm lại PDF hoặc đường dẫn.");
 }
 
 function batTatKhungBinhLuan(ma) {
@@ -449,16 +498,41 @@ function batTatMenuBaiViet(ma) {
   if (seMo) menu.classList.add("dang-mo");
 }
 
-function moHopThoaiDangBai() {
+let maDangSua = null;
+function oBai(id) { return document.getElementById(id); }
+function moHopThoaiDangBai(ma) {
   if (!yeuCauDangNhap()) return;
-  const nguoiDung = layNguoiDung();
-  const tenTacGia = document.getElementById("tenTacGiaDangBai");
-  if (tenTacGia) tenTacGia.textContent = nguoiDung.hoTen;
-  const chonChuDe = document.getElementById("chonChuDeDangBai");
-  if (chonChuDe) chonChuDe.value = trangThaiBangTin.chuDe || "Thảo luận";
-  themLopTheoId("nenDangBai", "dang-mo");
-  const oNhap = document.getElementById("oNhapNoiDungBai");
-  if (oNhap) oNhap.focus();
+  const nd = layNguoiDung();
+  const b = ma ? timTheoThuocTinh(KhoDuLieu.baiViet.lay(),"ma",ma) : {};
+  if (ma && (!b || !laCuaNguoiDung(b,nd) || !coTheXemMuc(b))) return;
+  maDangSua = ma || null;
+  const nen = oBai("nenDangBai");
+  nen.querySelector("h3").textContent = ma ? "Chỉnh sửa bài" : "Bài đăng mới";
+  nen.querySelector("button[type=submit]").textContent = !ma ? "Đăng" : b.trangThai==="can_sua" ? "Gửi duyệt lại" : "Lưu";
+  oBai("tenTacGiaDangBai").textContent = nd.hoTen;
+  const chon = oBai("chonChuDeDangBai");
+  chon.value = b.chuDe || trangThaiBangTin.chuDe || "Thảo luận";
+  oBai("chonQuyenDangBai").value = b.phamVi==="Bạn bè" ? "ban_be" : b.phamVi==="Chỉ mình tôi" ? "rieng_tu" : "cong_khai";
+  oBai("tenBai").value = b.tieuDe || "";
+  oBai("oNhapNoiDungBai").value = b.noiDung || "";
+  oBai("linkVideo").value = b.video || "";
+  xoaAnhDinhKem();
+  xoaTepDinhKem();
+  oBai("linkAnh").value = linkWeb(b.hinhAnh);
+  oBai("linkTep").value = linkWeb(b.tep);
+  if (b.hinhAnh && !linkWeb(b.hinhAnh)) {
+    baiMoiTam.anh = b.hinhAnh;
+    oBai("anhXemTruoc").src = b.hinhAnh;
+    boLopTheoId("hopXemTruocAnh","an");
+  }
+  if (b.tenTaiLieu && !linkWeb(b.tep)) {
+    baiMoiTam.tenTep = b.tenTaiLieu;
+    baiMoiTam.tep = b.tep || "";
+    oBai("tenTepDinhKem").textContent = b.tenTaiLieu;
+    boLopTheoId("theTepDinhKem","an");
+  }
+  nen.classList.add("dang-mo");
+  oBai("oNhapNoiDungBai").focus();
 }
 
 function xuLyChonAnhBaiViet() {
@@ -470,6 +544,7 @@ function xuLyChonAnhBaiViet() {
     if (!tep) return;
     const reader = new FileReader();
     reader.onload = (e) => {
+      oBai("linkAnh").value = "";
       baiMoiTam.anh = e.target.result;
       const img = document.getElementById("anhXemTruoc");
       if (img) img.src = baiMoiTam.anh;
@@ -491,14 +566,22 @@ function xuLyChonTepDinhKem() {
   const input = document.getElementById("chonTepDinhKem");
   const tep = input && input.files && input.files[0];
   if (!tep) return;
-  baiMoiTam.tenTep = tep.name;
-  const tenEl = document.getElementById("tenTepDinhKem");
-  if (tenEl) tenEl.textContent = `📄 ${tep.name}`;
-  boLopTheoId("theTepDinhKem", "an");
+  if (tep.type !== "application/pdf" || tep.size > 1024*1024) return alert("Chọn PDF tối đa 1 MB hoặc dùng liên kết.");
+  const doc = new FileReader();
+  doc.onload = function() {
+    if (input.files[0] !== tep) return;
+    oBai("linkTep").value = "";
+    baiMoiTam.tep = doc.result;
+    baiMoiTam.tenTep = tep.name;
+    oBai("tenTepDinhKem").textContent = tep.name;
+    boLopTheoId("theTepDinhKem","an");
+  };
+  doc.readAsDataURL(tep);
 }
 
 function xoaTepDinhKem() {
   baiMoiTam.tenTep = "";
+  baiMoiTam.tep = "";
   const input = document.getElementById("chonTepDinhKem");
   if (input) input.value = "";
   themLopTheoId("theTepDinhKem", "an");
@@ -508,7 +591,16 @@ function xuLyGuiBaiVietMoi() {
   if (!yeuCauDangNhap()) return false;
   const oNoiDung = document.getElementById("oNhapNoiDungBai");
   const noiDung = (oNoiDung ? oNoiDung.value : "").trim();
-  if (!noiDung && !baiMoiTam.anh && !baiMoiTam.tenTep) {
+  const anh = giaTriO("linkAnh").trim();
+  const video = giaTriO("linkVideo").trim();
+  const tep = giaTriO("linkTep").trim();
+  for (let url of [anh,video,tep]) {
+    if (url && !linkWeb(url)) {
+      alert("Hãy nhập liên kết HTTP hoặc HTTPS hợp lệ.");
+      return false;
+    }
+  }
+  if (!anh && !video && !tep && !noiDung && !baiMoiTam.anh && !baiMoiTam.tenTep) {
     alert("Vui lòng nhập nội dung hoặc đính kèm ảnh/tài liệu trước khi đăng.");
     return false;
   }
@@ -519,25 +611,39 @@ function xuLyGuiBaiVietMoi() {
   const chuDe = CHU_DE_HOC_TAP.includes(chuDeChon) ? chuDeChon : "Thảo luận";
   const ds = KhoDuLieu.baiViet.lay();
 
-  ds.unshift(Object.assign({}, BAI_NEN, {
-    huuIch: false,
-    ma: Date.now(),
-    maTacGia: nguoiDung.ma,
-    tacGia: nguoiDung.hoTen,
-    thoiGian: "Vừa xong",
-    tieuDe: "",
-    noiDung,
-    chuDe,
-    phamVi: QUYEN_SANG_NHAN[maQuyen] || "Công khai",
-    luotThich: 0,
-    luotDangLai: 0,
-    luotChiaSe: 0,
-    tenTaiLieu: baiMoiTam.tenTep,
-    hinhAnh: baiMoiTam.anh,
-    binhLuan: []
-  }));
-
-  KhoDuLieu.baiViet.luu(ds);
+  let bai = timTheoThuocTinh(ds,"ma",maDangSua);
+  if (maDangSua) {
+    if (!bai || !laCuaNguoiDung(bai,nguoiDung) || !coTheXemMuc(bai)) return false;
+  } else {
+    bai = Object.assign({},BAI_NEN,{ma:Date.now(),huuIch:false,maTacGia:nguoiDung.ma,
+      tacGia:nguoiDung.hoTen,thoiGian:"Vừa xong",luotThich:0,luotDangLai:0,luotChiaSe:0,binhLuan:[]});
+    ds.unshift(bai);
+  }
+  bai.tieuDe = giaTriO("tenBai").trim();
+  bai.noiDung = noiDung;
+  bai.chuDe = chuDe;
+  bai.phamVi = QUYEN_SANG_NHAN[maQuyen] || "Công khai";
+  bai.tenTaiLieu = tep ? "Tài liệu trực tuyến" : baiMoiTam.tenTep;
+  bai.tep = tep || baiMoiTam.tep || "";
+  bai.hinhAnh = anh || baiMoiTam.anh;
+  bai.video = video;
+  const guiLai = bai.trangThai === "can_sua";
+  if (guiLai) bai.trangThai = "cho_duyet";
+  const cu = KhoDuLieu.baiViet.lay();
+  try {
+    KhoDuLieu.baiViet.luu(ds);
+    if (guiLai) {
+      const hang = KhoDuLieu.baoCao.lay();
+      hang.unshift({ma:Date.now(),maMucTieu:bai.ma,tieuDe:bai.tieuDe || noiDung.slice(0,50) || "Bài đính kèm",
+        tacGia:bai.tacGia,nguoiBaoCao:bai.tacGia,lyDo:"Gửi duyệt lại",mucUuTien:"TB",trangThai:"cho_xu_ly"});
+      KhoDuLieu.baoCao.luu(hang);
+    }
+  } catch (loi) {
+    KhoDuLieu.baiViet.luu(cu);
+    alert("Không lưu được. Hãy dùng liên kết hoặc giảm dung lượng tệp.");
+    return false;
+  }
+  maDangSua = null;
   if (oNoiDung) oNoiDung.value = "";
   xoaAnhDinhKem();
   xoaTepDinhKem();

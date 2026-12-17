@@ -45,7 +45,7 @@ function hienThiBangKiemDuyet() {
 
       html += `
         <tr>
-          <td><strong>${thoatHtml(bc.tieuDe)}</strong></td>
+          <td><strong>${thoatHtml(bc.tieuDe)}</strong><br><a href="index.html#bai-viet-${bc.maMucTieu}" target="_blank">Xem bài</a></td>
           <td>${thoatHtml(bc.tacGia)}</td>
           <td>${thoatHtml(bc.nguoiBaoCao)}</td>
           <td>${thoatHtml(bc.lyDo)}</td>
@@ -69,12 +69,18 @@ function xuLyBaoCaoKiemDuyet(maBaoCao, quyetDinh) {
   const baoCao = timTheoThuocTinh(dsBaoCao, "ma", maBaoCao);
   if (!baoCao || baoCao.trangThai !== "cho_xu_ly") return;
 
+  let lyDoSua = "";
+  if (quyetDinh === "can_sua") {
+    lyDoSua = prompt("Nội dung cần chỉnh sửa");
+    if (!lyDoSua || !lyDoSua.trim()) return;
+  }
   baoCao.trangThai = quyetDinh;
   KhoDuLieu.baoCao.luu(dsBaoCao);
 
   const dsBai = KhoDuLieu.baiViet.lay();
   const bai = timTheoThuocTinh(dsBai, "ma", baoCao.maMucTieu);
   if (bai) {
+    bai.lyDoSua = lyDoSua;
     bai.trangThai = quyetDinh;
     if (quyetDinh === "da_duyet") bai.huuIch = true;
     KhoDuLieu.baiViet.luu(dsBai);

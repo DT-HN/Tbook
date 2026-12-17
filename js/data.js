@@ -560,3 +560,6 @@ function timKetNoi(maA, maB) {
     if (ketNoiGiuaHaiNguoi(ds[i], maA, maB)) return ds[i];
   }
 }
+
+// Mốc cố định cho thời gian tương đối của bài mẫu.
+if (!localStorage.getItem("mocTbook")) localStorage.setItem("mocTbook",String(Date.now()));

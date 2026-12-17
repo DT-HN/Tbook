@@ -82,7 +82,7 @@
             </span>
             <span class="noi-dung-muc-menu">
               <strong>Thông tin chi tiết</strong>
-              <span>Xem lượt xem, lượt tương tác, chia sẻ và đăng lại</span>
+              <span>Bài viết, tài liệu và tương tác cá nhân</span>
             </span>
           </button>
           <a class="muc-menu-tha" href="document.html">
@@ -262,6 +262,12 @@
               placeholder="Có gì mới trong việc học hôm nay?"
             ></textarea>
 
+            <div class="bo-sung">
+              <input id="tenBai" placeholder="Tiêu đề (không bắt buộc)" aria-label="Tiêu đề">
+              <input id="linkAnh" placeholder="Liên kết ảnh https://…" aria-label="Liên kết ảnh">
+              <input id="linkVideo" placeholder="Video MP4 hoặc liên kết video" aria-label="Liên kết video">
+              <input id="linkTep" placeholder="Liên kết tài liệu hoặc chọn PDF bên dưới" aria-label="Liên kết tài liệu">
+            </div>
             <div class="thanh-dinh-kem">
               <button type="button" class="nut-dinh-kem" title="Thêm ảnh" onclick="xuLyChonAnhBaiViet()">
                 <img src="images/them-anh.png" alt="Thêm ảnh" />
@@ -271,7 +277,7 @@
                 <img src="images/them-tep.png" alt="Thêm tệp" />
                 <input
                   type="file"
-                  id="chonTepDinhKem"
+                  id="chonTepDinhKem" accept="application/pdf"
                   class="an"
                   onchange="xuLyChonTepDinhKem()"
                 />
@@ -360,23 +366,7 @@
         <button type="button" class="nut nut-chinh nut-nho" onclick="apDungNgayTuyChinh()">Áp dụng ngày</button>
       </div>
 
-      <div class="luoi-tom-tat-thong-ke">
-        <div class="the-chi-so">
-          <div class="nhan-chi-so">Lượt xem</div>
-          <div id="chiSoXem" class="gia-tri-chi-so">0</div>
-        </div>
-        <div class="the-chi-so">
-          <div class="nhan-chi-so">Lượt tương tác</div>
-          <div id="chiSoTuongTac" class="gia-tri-chi-so">0</div>
-        </div>
-        <div class="the-chi-so">
-          <div class="nhan-chi-so">Lượt chia sẻ</div>
-          <div id="chiSoChiaSe" class="gia-tri-chi-so">0</div>
-        </div>
-        <div class="the-chi-so">
-          <div class="nhan-chi-so">Lượt đăng lại</div>
-          <div id="chiSoDangLai" class="gia-tri-chi-so">0</div>
-        </div>
+      <p class="ghi-chu-ky">Tổng tương tác hiện có trên các bài đăng trong kỳ, gồm dữ liệu mẫu.</p><div class="luoi-tom-tat-thong-ke">
       </div>
     </div>
   </div>

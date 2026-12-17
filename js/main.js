@@ -3,7 +3,7 @@
 // kết bạn và đăng xuất. Giữ nguyên chức năng, HTML/CSS và dữ liệu bản Tbook đã sửa.
 // soHaiChuSo ở data.js để trang đăng nhập sử dụng; nạp theme trước CSS ở theme.js.
 
-// 1. Hàm dùng chung và quyền xem (abc-ma, bổ sung xử lý bài bị xóa)
+// 1. Hàm dùng chung và quyền xem 
 
 function thoatHtml(chuoi) {
   const kyTuCanThoat = {
@@ -40,6 +40,10 @@ function laCuaNguoiDung(muc, nguoiDung = layNguoiDung()){
 
 function coTheXemMuc(muc){
     if (!muc || muc.trangThai === "da_xoa") return false;
+    if (muc.trangThai === "can_sua" || muc.trangThai === "cho_duyet") {
+      const nd = layNguoiDung();
+      return Boolean(nd && (nd.vaiTro === "admin" || laCuaNguoiDung(muc,nd)));
+    }
     if(!muc.phamVi || muc.phamVi === "Công khai"){
         return true;
     }
@@ -76,7 +80,7 @@ function layTaiKhoanTheoTen(ten) {
   return danhSachTaiKhoan.find(taiKhoan => taiKhoan.hoTen === ten) || null;
 }
 
-// 2. Thẻ nổi và yêu cầu đăng nhập (abc-ma, tương thích giao diện Tbook)
+// 2. Thẻ nổi và yêu cầu đăng nhập 
 
 function taoTheNoiNguoiDung(ten, maNguoiDung) {
   const tenHienThi = String(ten || "Thành viên");
@@ -566,27 +570,40 @@ function moHopThoaiThongKe() {
   if (oBatDau && !oBatDau.value) oBatDau.value = dinhDangIso(luiNgay(29));
   if (oKetThuc && !oKetThuc.value) oKetThuc.value = dinhDangIso(luiNgay(0));
 
-  const dsBai = KhoDuLieu.baiViet.lay();
-  const nd = layNguoiDung();
-  let tuongTac = 0;
-  let chiaSe = 0;
-  let dangLai = 0;
-  for (let i = 0; i < dsBai.length; i++) {
-    const bai = dsBai[i];
-    if (laCuaNguoiDung(bai, nd)) {
-      tuongTac += bai.luotThich || 0;
-      chiaSe += bai.luotChiaSe || 0;
-      dangLai += bai.luotDangLai || 0;
-    }
-  }
-  const xem = (tuongTac + chiaSe + dangLai) * 4 + 12;
-
-  document.getElementById("chiSoXem").textContent = xem;
-  document.getElementById("chiSoTuongTac").textContent = tuongTac;
-  document.getElementById("chiSoChiaSe").textContent = chiaSe;
-  document.getElementById("chiSoDangLai").textContent = dangLai;
-
+  chonKyThongKe(7);
   nen.classList.add("dang-mo");
+}
+
+// Thống kê theo ngày đăng, không suy đoán ngày phát sinh từng lượt thích.
+function demCaNhan(tu,den) {
+  const nd = layNguoiDung();
+  if (!nd) return;
+  const ds = KhoDuLieu.baiViet.lay();
+  let bai=0, tep=0, luu=0, thich=0, bl=0, chia=0, lai=0;
+  for (let b of ds) {
+    if (!coTheXemMuc(b)) continue;
+    if (b.dsMaDaLuu ? b.dsMaDaLuu.includes(String(nd.ma)) : b.daLuu && nd.ma==="tk_nguoi_dung_1") luu++;
+    if (!laCuaNguoiDung(b,nd)) continue;
+    const ngay = dinhDangIso(new Date(b.ma > 1000000000000 ? b.ma : Number(localStorage.getItem("mocTbook")) - parseInt(b.thoiGian) * (b.thoiGian.includes("ngày") ? 86400000 : b.thoiGian.includes("giờ") ? 3600000 : 60000)));
+    if (ngay < tu || ngay > den) continue;
+    bai++;
+    if (b.tenTaiLieu) tep++;
+    thich += b.luotThich || 0;
+    bl += (b.binhLuan || []).length;
+    chia += b.luotChiaSe || 0;
+    lai += b.luotDangLai || 0;
+  }
+  let kho = 0;
+  for (const tl of KhoDuLieu.taiLieu.lay()) {
+    if (laCuaNguoiDung(tl,nd) && coTheXemMuc(tl)) kho++;
+  }
+  const nhan = ["Bài viết","Tệp / liên kết tài liệu","Lượt thích","Bình luận","Chia sẻ","Đăng lại","Bài đã lưu (mọi kỳ)","Tài liệu trong kho của tôi (mọi kỳ)"];
+  const so = [bai,tep,thich,bl,chia,lai,luu,kho];
+  let html = "";
+  for (let i=0;i<so.length;i++) {
+    html += `<div class="the-chi-so"><div class="nhan-chi-so">${nhan[i]}</div><div class="gia-tri-chi-so">${so[i]}</div></div>`;
+  }
+  document.querySelector("#nenThongKe .luoi-tom-tat-thong-ke").innerHTML = html;
 }
 
 function batTatMenuKyThongKe() {
@@ -602,6 +619,7 @@ function chonKyThongKe(ma) {
   const laTuyChinh = ma === "tuy_chinh";
   batTatLopTheoId("khungNgayTuyChinh", "an", !laTuyChinh);
   if (laTuyChinh) return;
+  demCaNhan(dinhDangIso(luiNgay(Number(ma)-1)),dinhDangIso(luiNgay(0)));
 
   const nutKy = document.getElementById("nutChonKyThongKe");
   if (nutKy) nutKy.innerHTML = `${ma} ngày qua &#9662;`;
@@ -609,6 +627,9 @@ function chonKyThongKe(ma) {
 }
 
 function apDungNgayTuyChinh() {
+  const tu = giaTriO("ngayBatDauThongKe"), den = giaTriO("ngayKetThucThongKe");
+  if (!tu || !den || tu > den) return alert("Kiểm tra lại khoảng ngày.");
+  demCaNhan(tu,den);
   const dinhDang = (id) => {
     const val = giaTriO(id);
     const ds = val.split("-");

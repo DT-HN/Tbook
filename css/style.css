@@ -2051,3 +2051,17 @@ button.the-chu-de:focus-visible { outline: 2px solid var(--xanh-chu); outline-of
 .nut.an {
   display: none;
 }
+/* Soạn bài, phản hồi và thống kê */
+#nenDangBai .hop-thoai, #nenThongKe .hop-thoai {max-height:90vh;overflow-y:auto}
+.bo-sung input {display:block;width:100%;margin:7px 0;padding:10px;border:1px solid #99a7bb;border-radius:8px;color:inherit;background:transparent;font:inherit}
+.the-bai-viet video {width:100%;max-height:400px}
+.bong-bong-binh-luan, .thong-tin-tai-lieu-bai {overflow-wrap:anywhere;min-width:0}
+.bong-bong-binh-luan small {display:block;opacity:.8}
+.ghi-chu-ky {margin:12px 0;font-size:13px}
+.luoi-tom-tat-thong-ke {flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.luoi-tom-tat-thong-ke .the-chi-so {width:calc(25% - 6px)}
+@media(max-width:600px){
+.luoi-tom-tat-thong-ke .the-chi-so {width:calc(50% - 4px)}
+.cot-soan-bai {min-width:0}
+.dau-bai-viet,.chan-hop-thoai-dang {flex-wrap:wrap;gap:6px}
+}
